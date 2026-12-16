@@ -286,6 +286,8 @@ button:disabled {
 }
 
 .tab {
+    flex: none;
+    white-space: nowrap;
     min-height: 40px;
     padding: 8px 16px;
     border: 0;
@@ -381,6 +383,8 @@ textarea {
     .tabs {
         overflow-x: auto;
     }
+}
+
 .recentUsers {
     display: grid;
     gap: 10px;
@@ -412,4 +416,186 @@ textarea {
     font-size: 0.8rem;
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+
+/* --- Fuel prices ------------------------------------------------------- */
+
+.fuelSearchRow {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) minmax(140px, 1fr) auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.fuelSourceNotes:empty,
+.fuelResults:empty {
+    display: none;
+}
+
+.fuelSourceNotes {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.fuelSourceNotes p {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.fuelResults {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.stationCard {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.stationHeading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.stationHeading strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.stationMeta {
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.stationMeta a {
+    color: var(--mint-dark);
+}
+
+.stateBadge {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.fuelGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.fuelPrice {
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fbfdfc;
+}
+
+.fuelPrice.highlight {
+    border-color: var(--mint-dark);
+    background: #f3fbf8;
+}
+
+.fuelPrice .fuelName {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.fuelPrice .fuelValue {
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.fuelPrice .fuelAge {
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.fuelPrice .fuelAge.old,
+.fuelPrice.unavailable .fuelValue {
+    color: var(--danger);
+}
+
+.fuelSourceList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.sourceCard {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.sourceCard .details {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 0.84rem;
+}
+
+.sourceCard .sourceMessage {
+    margin: 0;
+    font-size: 0.84rem;
+    overflow-wrap: anywhere;
+}
+
+.sourceCard .sourceMessage.error {
+    color: var(--danger);
+}
+
+.sourceCard .pill {
+    flex: none;
+    white-space: nowrap;
+}
+
+.pill.active {
+    background: rgba(19, 157, 120, 0.16);
+    color: var(--mint-dark);
+}
+
+.pill.stale,
+.pill.empty {
+    background: #fff6e0;
+    color: #8a5a00;
+}
+
+.pill.error,
+.pill.not_configured {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+@media (max-width: 680px) {
+    .fuelSearchRow {
+        grid-template-columns: 1fr;
+    }
 }
