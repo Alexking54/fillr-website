@@ -84,7 +84,8 @@ function showView(name) {
     const views = {
         accounts: notificationElements.dashboardPanel,
         notifications: notificationElements.notificationsPanel,
-        rules: notificationElements.rulesPanel
+        rules: notificationElements.rulesPanel,
+        fuel: document.getElementById("fuelPanel")
     };
 
     for (const [key, panel] of Object.entries(views)) {
@@ -101,6 +102,11 @@ function showView(name) {
 
     if (name === "rules") {
         loadOptions().then(loadRules);
+    }
+
+    // Defined in fuel.js, which loads after this file.
+    if (name === "fuel" && typeof loadFuelSources === "function") {
+        loadFuelSources();
     }
 }
 
@@ -124,6 +130,7 @@ document.getElementById("disconnectButton").addEventListener("click", () => {
     notificationElements.viewTabs.classList.add("hidden");
     notificationElements.notificationsPanel.classList.add("hidden");
     notificationElements.rulesPanel.classList.add("hidden");
+    document.getElementById("fuelPanel").classList.add("hidden");
     notificationState.options = null;
 });
 

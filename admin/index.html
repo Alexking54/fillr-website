@@ -24,6 +24,7 @@
             <button class="tab" type="button" role="tab" data-view="accounts" aria-selected="true">Accounts</button>
             <button class="tab" type="button" role="tab" data-view="notifications" aria-selected="false">Notifications</button>
             <button class="tab" type="button" role="tab" data-view="rules" aria-selected="false">Auto Rules</button>
+            <button class="tab" type="button" role="tab" data-view="fuel" aria-selected="false">Fuel Prices</button>
         </nav>
 
         <section id="connectionPanel" class="panel" aria-labelledby="connectionTitle">
@@ -234,9 +235,57 @@
                 <p id="ruleStatus" class="status" role="status" aria-live="polite"></p>
             </section>
         </section>
+
+        <section id="fuelPanel" class="panel hidden" aria-labelledby="fuelSearchTitle">
+            <div class="sectionHeader">
+                <div>
+                    <h2 id="fuelSearchTitle">Fuel Price Lookup</h2>
+                    <p class="muted">The same government data the app shows, read through the backend cache.</p>
+                </div>
+            </div>
+
+            <form id="fuelSearchForm" class="form">
+                <div class="fuelSearchRow">
+                    <label>
+                        <span>Area or station</span>
+                        <input id="fuelQueryInput" type="search" autocomplete="off" minlength="2" placeholder="Suburb, postcode, station name or brand" required>
+                    </label>
+                    <label>
+                        <span>State</span>
+                        <select id="fuelStateSelect">
+                            <option value="">All states</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Fuel</span>
+                        <select id="fuelTypeSelect">
+                            <option value="">Any fuel</option>
+                        </select>
+                    </label>
+                    <button id="fuelSearchButton" type="submit">Search</button>
+                </div>
+            </form>
+
+            <p id="fuelSearchStatus" class="status" role="status" aria-live="polite"></p>
+            <div id="fuelSourceNotes" class="fuelSourceNotes"></div>
+            <div id="fuelResults" class="fuelResults"></div>
+
+            <section class="userPanel" aria-labelledby="fuelApiTitle">
+                <div class="sectionHeader compact">
+                    <div>
+                        <h3 id="fuelApiTitle">Government API Status</h3>
+                        <p class="muted">Each check makes one live request to that scheme. A source can be re-checked every 30 seconds (NT waits 10 minutes after a failed login, to avoid locking the account).</p>
+                    </div>
+                    <button id="checkAllFuelApisButton" type="button">Check All APIs</button>
+                </div>
+                <div id="fuelSourceList" class="fuelSourceList"></div>
+                <p id="fuelApiStatus" class="status compactStatus" role="status" aria-live="polite"></p>
+            </section>
+        </section>
     </main>
 
     <script src="app.js" defer></script>
     <script src="notifications.js" defer></script>
+    <script src="fuel.js" defer></script>
 </body>
 </html>

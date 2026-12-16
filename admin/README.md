@@ -67,3 +67,24 @@ not set up or has stopped, rules simply never fire — so the rules list shows
 each rule's last run in red once it is more than two days stale. **Run now** on
 a rule is always safe to press: each delivery carries a dedupe key, so a person
 can only be reached once per cooldown window however many times it runs.
+
+## Fuel Prices
+
+The **Fuel Prices** tab has two parts.
+
+- **Fuel Price Lookup** searches current prices by suburb, postcode, station
+  name or brand, across every configured state or one state, optionally for one
+  fuel (results are then sorted cheapest first). It reads the same cached data
+  the app gets, so a lookup never costs an extra call to a government API that
+  the app would not have made anyway. Prices more than 7 days old are shown in
+  red.
+- **Government API Status** lists each scheme (NSW, QLD, SA, VIC, NT), whether
+  its credentials are set on the backend, and when its cache was last filled.
+  **Check API** (or **Check All APIs**) makes one live request to that scheme
+  and reports the HTTP status, response time, record count and the newest price
+  timestamp. A feed whose newest price is more than 48 hours old is flagged
+  **stale data**. Each source can be re-checked every 30 seconds; NT waits 10
+  minutes after a failed login, because repeated bad logins lock that account.
+
+Backend endpoints: `GET /admin/fuel/sources`, `POST /admin/fuel/sources/check`,
+`POST /admin/fuel/sources/:id/check`, `GET /admin/fuel/search?q=&state=&fuel=`.
