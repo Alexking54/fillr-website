@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Free fuel economy calculator for Australian drivers. Work out your L/100km, km per litre, cost per 100km and what a trip will cost in fuel." />
+  <title>Fuel Economy Calculator: L/100km &amp; Fuel Cost | Fillr</title>
+  <link rel="canonical" href="https://getfillr.app/fuel-economy-calculator.html" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0F1923" />
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+  <meta property="og:site_name" content="Fillr" />
+  <meta property="og:locale" content="en_AU" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Fuel Economy Calculator: L/100km &amp; Fuel Cost | Fillr" />
+  <meta property="og:description" content="Free fuel economy calculator for Australian drivers. Work out your L/100km, km per litre, cost per 100km and what a trip will cost in fuel." />
+  <meta property="og:url" content="https://getfillr.app/fuel-economy-calculator.html" />
+  <meta property="og:image" content="https://getfillr.app/assets/images/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fuel Economy Calculator: L/100km &amp; Fuel Cost | Fillr" />
+  <meta name="twitter:description" content="Free fuel economy calculator for Australian drivers. Work out your L/100km, km per litre, cost per 100km and what a trip will cost in fuel." />
+  <meta name="twitter:image" content="https://getfillr.app/assets/images/og-image.png" />
+  <meta name="apple-itunes-app" content="app-id=6775182475" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Fillr Fuel Economy Calculator",
+      "url": "https://getfillr.app/fuel-economy-calculator.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "description": "Free fuel economy calculator for Australian drivers. Work out your L/100km, km per litre, cost per 100km and what a trip will cost in fuel.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "AUD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Fillr",
+        "url": "https://getfillr.app/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://getfillr.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Fuel economy calculator",
+          "item": "https://getfillr.app/fuel-economy-calculator.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/guides.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Fillr</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#guides">Guides</a>
+      <a href="store.html">Store</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </header>
+
+  <main class="guide-page">
+    <p class="eyebrow">Free calculator</p>
+    <h1>Fuel economy calculator</h1>
+    <p class="lede">Work out your real L/100km and fuel cost. Fill up to full, note the kilometres since your last fill, and pop the numbers in.</p>
+
+    <section class="calc" aria-labelledby="calc-heading">
+      <h2 id="calc-heading" class="hidden">Calculator</h2>
+      <div class="calc-tabs" role="group" aria-label="Calculator mode">
+        <button type="button" data-mode="economy" aria-pressed="true">My fuel economy</button>
+        <button type="button" data-mode="trip" aria-pressed="false">Trip fuel cost</button>
+      </div>
+
+      <div class="calc-fields" data-panel="economy">
+        <div><label for="km">Kilometres driven <small>since last fill</small></label><input id="km" type="number" inputmode="decimal" min="0" step="any" value="520" /></div>
+        <div><label for="litres">Litres to fill up</label><input id="litres" type="number" inputmode="decimal" min="0" step="any" value="41.6" /></div>
+        <div><label for="price">Price per litre <small>($)</small></label><input id="price" type="number" inputmode="decimal" min="0" step="0.001" value="1.899" /></div>
+        <div><label for="yearkm">Kilometres per year <small>(optional)</small></label><input id="yearkm" type="number" inputmode="decimal" min="0" step="any" value="15000" /></div>
+      </div>
+
+      <div class="calc-fields hidden" data-panel="trip">
+        <div><label for="tdist">Trip distance <small>(km)</small></label><input id="tdist" type="number" inputmode="decimal" min="0" step="any" value="900" /></div>
+        <div><label for="tecon">Car's fuel economy <small>(L/100km)</small></label><input id="tecon" type="number" inputmode="decimal" min="0" step="any" value="8.5" /></div>
+        <div><label for="tprice">Price per litre <small>($)</small></label><input id="tprice" type="number" inputmode="decimal" min="0" step="0.001" value="1.899" /></div>
+        <div><label for="tpeople">Splitting with <small>(people incl. you)</small></label><input id="tpeople" type="number" inputmode="numeric" min="1" step="1" value="1" /></div>
+      </div>
+
+      <div class="calc-results" data-panel="economy" aria-live="polite">
+        <div class="primary-result"><span>Fuel economy</span><strong id="r-l100">–</strong></div>
+        <div><span>Kilometres per litre</span><strong id="r-kml">–</strong></div>
+        <div><span>Cost per 100km</span><strong id="r-c100">–</strong></div>
+        <div><span>Fuel cost per year</span><strong id="r-year">–</strong></div>
+      </div>
+
+      <div class="calc-results hidden" data-panel="trip" aria-live="polite">
+        <div><span>Fuel needed</span><strong id="t-litres">–</strong></div>
+        <div class="primary-result"><span>Trip fuel cost</span><strong id="t-cost">–</strong></div>
+        <div><span>Cost per 100km</span><strong id="t-c100">–</strong></div>
+        <div><span>Each person pays</span><strong id="t-each">–</strong></div>
+      </div>
+      <p class="calc-note muted" id="calc-note">Example numbers shown — replace them with yours.</p>
+    </section>
+
+
+    <div class="guide-cta">
+      <p>Want this worked out every time you fill up? Fillr does it from your receipt.</p>
+      <a class="button primary" href="https://apps.apple.com/au/app/fillr/id6775182475">Download free on the App Store</a>
+    </div>
+
+    <h2>How to measure your fuel economy properly</h2>
+    <ol>
+      <li><strong>Fill to full</strong> and reset your trip meter (or note the odometer).</li>
+      <li><strong>Drive as normal</strong> until your next fill-up.</li>
+      <li><strong>Fill to full again</strong> and note the litres and kilometres since last time.</li>
+      <li><strong>Divide litres by kilometres, times 100.</strong> That's your L/100km.</li>
+    </ol>
+    <p>One tank is a snapshot. Over three or four tanks you'll see your true average — city driving, towing and short trips all push the number up.</p>
+
+    <h2>The formulas</h2>
+    <ul>
+      <li><strong>L/100km</strong> = litres ÷ kilometres × 100</li>
+      <li><strong>km per litre</strong> = kilometres ÷ litres</li>
+      <li><strong>Cost per 100km</strong> = L/100km × price per litre</li>
+      <li><strong>Trip fuel cost</strong> = trip km ÷ 100 × L/100km × price per litre</li>
+    </ul>
+
+    <h2>Is premium worth it?</h2>
+    <p>Compare <strong>cost per 100km</strong>, not price per litre. Run a few tanks of each fuel, put each through the calculator, and the lower cost per 100km wins. If the numbers are close, stick with what your car's manufacturer recommends.</p>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <details><summary>What's a good L/100km?</summary><p>It depends on the car. A small hatch might use 5–7 L/100km, a family SUV 8–11, and a big ute or 4WD 10–14 or more, especially when towing. The best comparison is your own car against itself over time.</p></details>
+      <details><summary>How do I convert km/L to L/100km?</summary><p>Divide 100 by your km/L. For example, 12.5 km/L is 100 ÷ 12.5 = 8 L/100km.</p></details>
+      <details><summary>Why is my number different to the dash?</summary><p>Trip computers estimate from sensor data and are often a little optimistic. Measuring from what actually goes in the tank is the real figure.</p></details>
+    </section>
+
+    <h2>More from Fillr</h2>
+    <div class="guide-links">
+        <a href="car-logbook-app.html"><strong>ATO car logbook app</strong><span>Keep a 12-week logbook without the paper.</span></a>
+        <a href="fuel-tracker-app.html"><strong>Fuel tracker app</strong><span>Real L/100km and cost per 100km from your receipts.</span></a>
+        <a href="cheap-fuel-finder.html"><strong>Cheap fuel on your route</strong><span>Live government prices, no detour.</span></a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Fillr. All rights reserved.</span>
+    <div class="guide-footer-links"><a href="car-logbook-app.html">ATO car logbook app</a><a href="fuel-tracker-app.html">Fuel tracker app</a><a href="cheap-fuel-finder.html">Cheap fuel on your route</a><a href="fuel-economy-calculator.html">Fuel economy calculator</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var num = function (id) { var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : null; };
+    var aud = function (v) { return '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var audRound = function (v) { return '$' + Math.round(v).toLocaleString('en-AU'); };
+    var fmt = function (v, d) { return v.toLocaleString('en-AU', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+    var note = $('calc-note');
+    var touched = false;
+
+    function economy() {
+      var km = num('km'), l = num('litres'), p = num('price'), yk = num('yearkm');
+      if (!km || !l) { ['r-l100','r-kml','r-c100','r-year'].forEach(function (i) { $(i).textContent = '–'; }); return; }
+      var l100 = l / km * 100;
+      $('r-l100').textContent = fmt(l100, 1) + ' L';
+      $('r-kml').textContent = fmt(km / l, 1) + ' km';
+      $('r-c100').textContent = p ? aud(l100 * p) : '–';
+      $('r-year').textContent = (p && yk) ? audRound(yk / 100 * l100 * p) : '–';
+    }
+    function trip() {
+      var d = num('tdist'), e = num('tecon'), p = num('tprice'), n = num('tpeople') || 1;
+      if (!d || !e) { ['t-litres','t-cost','t-c100','t-each'].forEach(function (i) { $(i).textContent = '–'; }); return; }
+      var litres = d / 100 * e;
+      $('t-litres').textContent = fmt(litres, 1) + ' L';
+      $('t-cost').textContent = p ? aud(litres * p) : '–';
+      $('t-c100').textContent = p ? aud(e * p) : '–';
+      $('t-each').textContent = p ? aud(litres * p / Math.max(1, Math.round(n))) : '–';
+    }
+    function update(e) {
+      if (e && !touched) { touched = true; note.textContent = 'Results update as you type.'; }
+      economy(); trip();
+    }
+    document.querySelectorAll('.calc input').forEach(function (i) { i.addEventListener('input', update); });
+    document.querySelectorAll('.calc-tabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mode = b.getAttribute('data-mode');
+        document.querySelectorAll('.calc-tabs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        document.querySelectorAll('[data-panel]').forEach(function (el) { el.classList.toggle('hidden', el.getAttribute('data-panel') !== mode); });
+      });
+    });
+    update();
+  })();
+  </script>
+</body>
+</html>

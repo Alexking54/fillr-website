@@ -1,0 +1,94 @@
+/* Guide pages + calculator */
+.guide-page {
+  width: min(860px, calc(100% - 32px));
+  margin: 40px auto 90px;
+}
+.guide-page h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); margin-bottom: 18px; }
+.guide-page h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); margin: 56px 0 14px; }
+.guide-page h3 { margin-top: 26px; }
+.guide-page p, .guide-page li { color: var(--muted); font-size: 1.07rem; }
+.guide-page strong { color: var(--text); }
+.guide-page ul, .guide-page ol { padding-left: 1.2em; }
+.guide-page li { margin-bottom: 8px; }
+.lede { font-size: 1.25rem !important; max-width: 680px; }
+.guide-cta {
+  margin: 34px 0;
+  padding: 28px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(112,245,160,0.2), rgba(255,255,255,0.05));
+  border: 1px solid var(--line);
+  display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.guide-cta p { margin: 0; color: var(--text) !important; font-weight: 700; }
+.callout {
+  border-left: 3px solid var(--brand);
+  background: rgba(255,255,255,0.045);
+  border-radius: 0 18px 18px 0;
+  padding: 16px 20px; margin: 22px 0;
+}
+.callout p { margin: 0; }
+.step-grid, .guide-links {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 22px;
+}
+.step-grid article, .guide-links a {
+  background: rgba(255,255,255,0.055);
+  border: 1px solid var(--line);
+  border-radius: 22px; padding: 22px;
+}
+.guide-links a { text-decoration: none; display: block; }
+.guide-links a strong { display: block; font-size: 1.15rem; margin-bottom: 6px; color: var(--text); }
+.guide-links a span { color: var(--muted); }
+.guide-links a:hover { border-color: var(--brand); }
+.step-grid h3 { margin: 0 0 8px; }
+.step-grid p { margin: 0; }
+.faq details {
+  border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; margin-bottom: 12px;
+  background: rgba(255,255,255,0.035);
+}
+.faq summary { cursor: pointer; font-weight: 800; color: var(--text); }
+.faq details p { margin: 12px 0 0; }
+.fine-print { font-size: 0.92rem !important; }
+.guide-footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+/* Calculator */
+.calc {
+  background: rgba(255,255,255,0.055);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: clamp(20px, 4vw, 34px);
+  margin-top: 28px;
+}
+.calc-tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+.calc-tabs button {
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.calc-tabs button[aria-pressed="true"] { background: var(--brand); color: #06210f; border-color: var(--brand); }
+.calc-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.calc label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: var(--text); }
+.calc label small { color: var(--muted); font-weight: 500; }
+.calc input {
+  width: 100%; min-height: 48px; padding: 0 14px;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(0,0,0,0.28); color: var(--text); font: inherit; font-size: 1.1rem;
+}
+.calc input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.calc-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+.calc-results div {
+  background: rgba(0,0,0,0.25); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+}
+.calc-results span { display: block; color: var(--muted); font-size: 0.85rem; }
+.calc-results strong { display: block; font-size: 1.6rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.calc-results .primary-result strong { color: var(--brand); }
+.calc-note { margin: 16px 0 0; font-size: 0.92rem; }
+.hidden { display: none !important; }
+
+@media (max-width: 860px) {
+  .step-grid, .guide-links, .calc-fields { grid-template-columns: 1fr; }
+  .calc-results { grid-template-columns: repeat(2, 1fr); }
+}
+
+.feature-grid h3 a { text-decoration: none; }
+.feature-grid h3 a:hover { color: var(--brand); }
+.feature-grid.two-up { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 860px) { .feature-grid.two-up { grid-template-columns: 1fr; } }
