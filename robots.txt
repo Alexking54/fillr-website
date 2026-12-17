@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://getfillr.app/sitemap.xml
