@@ -599,3 +599,14 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* Waitlist */
+.waitlistActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.waitlistStats { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
+.waitlistStat { border: 1px solid rgba(127,127,127,0.25); border-radius: 12px; padding: 12px 16px; min-width: 120px; }
+.waitlistStat strong { display: block; font-size: 1.6rem; line-height: 1.1; }
+.waitlistStat span { font-size: 0.85rem; opacity: 0.75; }
+.waitlistTableWrap { overflow-x: auto; }
+.waitlistTable { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.waitlistTable th, .waitlistTable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,0.2); }
+.waitlistTable th { font-weight: 600; opacity: 0.8; }

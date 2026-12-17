@@ -180,6 +180,25 @@
     </section>
     -->
 
+
+    <section id="android" class="waitlist" aria-labelledby="android-heading">
+      <div>
+        <p class="eyebrow">Android</p>
+        <h2 id="android-heading">On Android? Fillr's coming.</h2>
+        <p>Fillr is on iPhone today. Pop your email in and we'll let you know the day it lands on Google Play.</p>
+      </div>
+      <form class="waitlist-form" data-waitlist data-source="home" novalidate>
+        <div class="waitlist-row">
+          <label class="sr-only" for="waitlist-email-home">Email address</label>
+          <input id="waitlist-email-home" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
+          <button class="button primary" type="submit">Notify me</button>
+        </div>
+        <div class="hp-field" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <p class="waitlist-status" role="status" aria-live="polite"></p>
+        <p class="fine-print muted">One email when Fillr launches on Android. No spam, and you can ask us to remove you any time. See our <a href="privacy.html">privacy policy</a>.</p>
+      </form>
+    </section>
+
     <section id="download" class="cta-section">
       <h2>Need help or have feedback?</h2>
       <p>Whether you need a hand with Fillr or have an idea that could make it better, we’d love to hear from you. Every message helps us improve the app.</p>
@@ -201,5 +220,6 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
+  <script src="assets/waitlist.js" defer></script>
 </body>
 </html>

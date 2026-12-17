@@ -26,6 +26,7 @@
             <button class="tab" type="button" role="tab" data-view="notifications" aria-selected="false">Notifications</button>
             <button class="tab" type="button" role="tab" data-view="rules" aria-selected="false">Auto Rules</button>
             <button class="tab" type="button" role="tab" data-view="fuel" aria-selected="false">Fuel Prices</button>
+            <button class="tab" type="button" role="tab" data-view="waitlist" aria-selected="false">Waitlist</button>
         </nav>
 
         <section id="connectionPanel" class="panel" aria-labelledby="connectionTitle">
@@ -283,10 +284,32 @@
                 <p id="fuelApiStatus" class="status compactStatus" role="status" aria-live="polite"></p>
             </section>
         </section>
+        <section id="waitlistPanel" class="panel hidden" aria-labelledby="waitlistTitle">
+            <div class="sectionHeader">
+                <div>
+                    <h2 id="waitlistTitle">Android Waitlist</h2>
+                    <p class="muted">People who asked, on getfillr.app, to be emailed when Fillr launches on Android.</p>
+                </div>
+                <div class="waitlistActions">
+                    <button id="waitlistRefreshButton" type="button">Refresh</button>
+                    <button id="waitlistExportButton" type="button" disabled>Download CSV</button>
+                </div>
+            </div>
+
+            <div id="waitlistStats" class="waitlistStats"></div>
+            <p id="waitlistStatus" class="status" role="status" aria-live="polite"></p>
+            <div class="waitlistTableWrap">
+                <table id="waitlistTable" class="waitlistTable hidden">
+                    <thead><tr><th scope="col">Email</th><th scope="col">Signed up from</th><th scope="col">Joined</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <script src="app.js" defer></script>
     <script src="notifications.js" defer></script>
     <script src="fuel.js" defer></script>
+    <script src="waitlist.js" defer></script>
 </body>
 </html>
