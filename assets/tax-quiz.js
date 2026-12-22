@@ -328,7 +328,7 @@
     el.innerHTML = '<p class="quiz-note">Fillr users filling up at the cheapest bowser ' + where + ' are saving</p><strong class="quiz-money">' + cents.toFixed(1) + 'c <small>a litre</small></strong>' +
       '<p class="quiz-save">That’s up to <strong>' + aud(Math.round(litres * cents / 1000) * 10) + '</strong> a year for you</p>' +
       '<p class="fine-print">' + (area.demo ? '<strong>Preview only: real Gold Coast prices from 22 December 2026.</strong> The website version looks up live prices. ' : '') +
-      'The difference between the average (' + c(f.avg) + ') and cheapest (' + c(f.min) + ') ' + name + ' price at ' + f.n + ' stations within ' + RADIUS_KM + ' km. What you save depends on where and when you fill up.</p>' + btn('Check again');
+      'The difference between the average (' + c(f.avg) + ') and cheapest (' + c(f.min) + ') ' + name + ' price at ' + f.n + ' stations within ' + RADIUS_KM + ' km.</p><p class="quiz-note">What you save depends on where and when you fill up. Fillr finds you the best-value stations, so you can save the most. Sorted.</p>' + btn('Check again');
   }
 
   body.addEventListener('click', function (e) {
