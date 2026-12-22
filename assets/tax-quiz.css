@@ -1,0 +1,43 @@
+/* Car tax claim quiz */
+.quiz-page h1 { font-size: clamp(2.2rem, 5.4vw, 3.6rem); }
+.quiz h2 { margin: 0 0 16px; font-size: clamp(1.5rem, 3.4vw, 2.1rem); letter-spacing: -0.04em; outline: none; }
+.quiz p { margin: 0 0 18px; }
+.quiz-bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,0.1); overflow: hidden; margin-bottom: 26px; }
+.quiz-bar i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .25s; }
+.quiz-options { display: grid; gap: 10px; }
+.quiz-options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quiz button { font: inherit; cursor: pointer; }
+.quiz button:focus-visible, .quiz a:focus-visible, .quiz input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.quiz-options button {
+  text-align: left; padding: 15px 18px; min-height: 56px; border-radius: 16px;
+  border: 1px solid var(--line); background: rgba(0,0,0,0.25); color: var(--text); font-weight: 700;
+}
+.quiz-options button small { display: block; color: var(--muted); font-weight: 400; font-size: .92rem; }
+.quiz-options button[aria-pressed="true"] { border-color: var(--brand); }
+@media (hover: hover) { .quiz-options button:hover { background: rgba(255,255,255,0.08); } }
+.quiz-nav { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; align-items: center; }
+.quiz .button { text-align: center; }
+.quiz-nav .button { border: 0; }
+.quiz-nav .button.secondary { border: 1px solid var(--line); }
+.quiz select {
+  width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: #0a1811; color: var(--text); font: inherit;
+}
+.quiz-check { display: flex !important; gap: 10px; align-items: center; min-height: 44px; margin: 0 0 14px !important; }
+.quiz .quiz-check input { width: 22px; min-height: 22px; height: 22px; accent-color: var(--brand); }
+.quiz-money { display: block; font-size: clamp(3.2rem, 12vw, 5.6rem); line-height: 1; font-weight: 900; letter-spacing: -0.06em; color: var(--brand) !important; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+.quiz-row { margin: 0 0 16px; }
+.quiz-row div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.quiz-row span { color: var(--muted); }
+.quiz-row b { display: block; height: 14px; border-radius: 7px; background: rgba(255,255,255,0.28); margin-top: 6px; min-width: 4px; }
+.quiz-row.best b { background: var(--brand); }
+.quiz-block { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 26px; }
+.quiz-block h3 { margin: 0 0 8px; font-size: 1.35rem; }
+.quiz-block ul { margin: 0; }
+.quiz input[type="range"] { padding: 0; min-height: 44px; border: 0; background: none; accent-color: var(--brand); }
+.quiz-save { font-size: 1.15rem !important; margin: 14px 0 0 !important; }
+.quiz-save strong { font-size: 2rem; color: var(--brand); letter-spacing: -0.03em; }
+.quiz .fine-print { margin: 12px 0 0; }
+.quiz .guide-cta { margin: 28px 0 0; }
+@media (prefers-reduced-motion: reduce) { .quiz-bar i { transition: none; } }
+@media (max-width: 480px) { .quiz-page ~ .site-footer, .site-footer { flex-wrap: wrap; } }
