@@ -34,9 +34,11 @@
 .quiz-block { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 26px; }
 .quiz-block h3 { margin: 0 0 8px; font-size: 1.35rem; }
 .quiz-block ul { margin: 0; }
-.quiz input[type="range"] { padding: 0; min-height: 44px; border: 0; background: none; accent-color: var(--brand); }
 .quiz-save { font-size: 1.15rem !important; margin: 14px 0 0 !important; }
 .quiz-save strong { font-size: 2rem; color: var(--brand); letter-spacing: -0.03em; }
+.quiz-money small { font-size: .32em; letter-spacing: -0.02em; font-weight: 800; }
+.quiz-note { margin: 18px 0 !important; }
+.quiz button:disabled { opacity: .55; cursor: default; }
 .quiz .fine-print { margin: 12px 0 0; }
 .quiz .guide-cta { margin: 28px 0 0; }
 @media (prefers-reduced-motion: reduce) { .quiz-bar i { transition: none; } }

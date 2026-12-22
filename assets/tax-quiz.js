@@ -11,8 +11,10 @@
   var SITE = '';
   var STORE = 'https://apps.apple.com/au/app/fillr/id6775182475';
 
-  var LITRE = 1.9;         // example price per litre behind the fuel savings figure
-  var fresh = function () { return { v: 2, at: 'year', trail: [], a: {}, week: '1', save: 10 }; };
+  var FUEL_API = 'https://test-production-8d2a.up.railway.app/api/';
+  var RADIUS_KM = 50, MIN_STATIONS = 5, MAX_AGE_DAYS = 7;
+  var DEMO = null;
+  var fresh = function () { return { v: 2, at: 'year', trail: [], a: {}, week: '1', type: 'u91' }; };
   var state = fresh();
 
   // Range questions: [figure used in the sums, label]. The figure is the middle of the range.
@@ -65,6 +67,108 @@
     receipts: { t: 'Do you keep records of your car costs?', p: 'Things like servicing, rego, insurance and tyres.', o: [
       ['yes', 'Yes, all of them', ''], ['some', 'Some of them', ''], ['no', 'Not really', '']] }
   };
+
+  // ---- Live fuel prices near the visitor ----
+  var FUELS = [['u91', 'Unleaded 91'], ['e10', 'E10'], ['p95', 'Premium 95'], ['p98', 'Premium 98'], ['diesel', 'Diesel']];
+  var PLACES = [['Brisbane', -27.47, 153.03], ['Gold Coast', -28.0, 153.4], ['Sunshine Coast', -26.65, 153.07], ['Toowoomba', -27.56, 151.95], ['Townsville', -19.26, 146.82], ['Cairns', -16.92, 145.77],
+    ['Sydney', -33.87, 151.05], ['Newcastle', -32.93, 151.7], ['Wollongong', -34.42, 150.89], ['Melbourne', -37.81, 144.96], ['Geelong', -38.15, 144.36], ['Ballarat', -37.56, 143.86], ['Bendigo', -36.76, 144.28],
+    ['Adelaide', -34.93, 138.6], ['Darwin', -12.46, 130.84]];
+  var area = { status: 'idle' }, feeds = {};
+
+  function fuelKind(name) {
+    var n = String(name || '').toLowerCase();
+    if (n.indexOf('e10') > -1) return 'e10';
+    if (n.indexOf('diesel') > -1) return 'diesel';
+    if (n.indexOf('98') > -1) return 'p98';
+    if (n.indexOf('95') > -1) return 'p95';
+    if (n.indexOf('91') > -1 || n.indexOf('ulp') > -1 || n === 'unleaded' || n.indexOf('unleaded petrol') > -1 || n.indexOf('regular unleaded') > -1) return 'u91';
+    return null;
+  }
+
+  // Feeds use ISO times (no zone means UTC) or NSW's dd/MM/yyyy HH:mm:ss.
+  function isOld(when) {
+    if (!when) return false;
+    var m = String(when).match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}:\d{2}:\d{2}))?/);
+    var t = m ? Date.parse(m[3] + '-' + m[2] + '-' + m[1] + 'T' + (m[4] || '00:00:00') + '+10:00') : Date.parse(/Z$|[+-]\d{2}:?\d{2}$/i.test(when) ? when : when + 'Z');
+    return isFinite(t) && Date.now() - t > MAX_AGE_DAYS * 864e5;
+  }
+
+  function distance(a, b, c, d) {
+    var q = Math.PI / 180, x = Math.pow(Math.sin((c - a) * q / 2), 2) + Math.cos(a * q) * Math.cos(c * q) * Math.pow(Math.sin((d - b) * q / 2), 2);
+    return 12742 * Math.asin(Math.sqrt(x));
+  }
+
+  // Rough state borders, so someone near one (the Gold Coast, Albury) gets both sides.
+  function along(line, lng) {
+    for (var i = 1; i < line.length; i++) if (lng <= line[i][0] || i === line.length - 1) {
+      var a = line[i - 1], b = line[i], f = Math.min(1, Math.max(0, (lng - a[0]) / (b[0] - a[0])));
+      return a[1] + f * (b[1] - a[1]);
+    }
+  }
+  function statesNear(lat, lng) {
+    var g = 0.6, out = [];
+    var north = along([[141, -29], [149, -29], [151, -28.8], [152, -28.4], [153.6, -28.17]], lng);
+    var south = along([[141, -34.02], [142.5, -34.7], [144.7, -36.1], [147, -36.05], [148.2, -36.8], [150, -37.5]], lng);
+    if (lat < -39.3 || lng < 129 - g || lng > 154.5 || lat > -9) return out;
+    if (lng > 138 - g && lat > (lng < 141 ? -26 : north) - g) out.push('qld');
+    if (lng > 141 - g && lat < north + g && lat > south - g) out.push('nsw');
+    if (lng > 141 - g && lng < 150.6 && lat < south + g) out.push('vic');
+    if (lng < 141 + g && lat < -26 + g) out.push('sa');
+    if (lng < 138 + g && lat > -26 - g) out.push('nt');
+    return out;
+  }
+
+  function loadFeed(st) {
+    if (!feeds[st]) {
+      var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
+      feeds[st] = fetch(FUEL_API + st + '/current-prices', { signal: ctl.signal }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (j) { clearTimeout(timer); return j.prices || []; }, function (e) { clearTimeout(timer); delete feeds[st]; throw e; });
+    }
+    return feeds[st];
+  }
+
+  // Average and cheapest price for each fuel, counting each station once.
+  function summarise(prices, lat, lng) {
+    var by = {}, out = {};
+    prices.forEach(function (p) {
+      var k = fuelKind(p.fuelName), c = p.site;
+      if (!k || p.unavailable || !(p.pricePerLiter > 0.5 && p.pricePerLiter < 6) || !c || c.latitude == null || c.longitude == null || isOld(p.transactionDateUtc)) return;
+      if (distance(lat, lng, c.latitude, c.longitude) > RADIUS_KM) return;
+      var id = c.latitude + ',' + c.longitude; by[k] = by[k] || {};
+      if (!(by[k][id] <= p.pricePerLiter)) by[k][id] = p.pricePerLiter;
+    });
+    Object.keys(by).forEach(function (k) {
+      var v = Object.keys(by[k]).map(function (id) { return by[k][id]; });
+      if (v.length >= MIN_STATIONS) out[k] = { n: v.length, min: Math.min.apply(null, v), avg: v.reduce(function (a, b) { return a + b; }, 0) / v.length };
+    });
+    return out;
+  }
+
+  function setArea(a) { area = a; if (state.at === 'result') savings(); }
+
+  function findArea(lat, lng, place) {
+    if (DEMO) { setArea({ status: 'ok', fuels: DEMO, place: 'the Gold Coast', demo: true }); return; }
+    var list = statesNear(lat, lng);
+    if (!list.length) { setArea({ status: 'error', msg: 'We don’t have live prices for your area yet. Pick a place to see an example.', pick: true }); return; }
+    setArea({ status: 'busy', msg: 'Checking live prices near you. This can take a few seconds.' });
+    Promise.all(list.map(function (st) { return loadFeed(st).catch(function () { return null; }); })).then(function (all) {
+      var got = all.filter(Boolean);
+      if (!got.length) { setArea({ status: 'error', msg: 'We couldn’t load fuel prices just now. Try again in a minute.' }); return; }
+      var f = summarise([].concat.apply([], got), lat, lng);
+      if (!Object.keys(f).length) setArea({ status: 'error', msg: 'There aren’t enough stations with recent prices within ' + RADIUS_KM + ' km. Pick a place to see an example.', pick: true });
+      else setArea({ status: 'ok', fuels: f, place: place });
+    }).catch(function () { setArea({ status: 'error', msg: 'Something went wrong reading the prices. Try again in a minute.' }); });
+  }
+
+  function locate() {
+    if (DEMO) { findArea(); return; }
+    var no = function () { setArea({ status: 'error', msg: 'We couldn’t get your location. Pick the closest place instead.', pick: true }); };
+    if (!navigator.geolocation) { no(); return; }
+    setArea({ status: 'busy', msg: 'Finding your location. Your browser may ask you to allow it.' });
+    navigator.geolocation.getCurrentPosition(function (p) { findArea(p.coords.latitude, p.coords.longitude); }, no, { maximumAge: 6e5, timeout: 15000 });
+  }
 
   var body = document.getElementById('quiz-body'), fill = document.getElementById('quiz-fill');
   var $ = function (id) { return document.getElementById(id); };
@@ -190,12 +294,9 @@
       '<li><strong>Ready to hand over.</strong> Export your records for your accountant with Fillr Plus.</li></ul></div>';
 
     var ev = s && state.ev;
-    if (!ev) h += '<div class="quiz-block"><h3>' + (v.trips ? 'Save at the bowser too' : 'Fillr can still save you money') + '</h3><p>Fillr finds the cheapest fuel on your route using live government prices. See what paying a bit less would add up to.</p>' +
-      '<div class="calc-fields">' + (s ? '' : '<div><label for="q-fuel">Your weekly fuel spend</label><select id="q-fuel">' + opts('fuel').map(function (o) {
-        return '<option value="' + o[0] + '"' + (o[0] === state.week ? ' selected' : '') + '>' + o[1] + '</option>';
-      }).join('') + '</select></div>') +
-      '<div><label for="q-save">If you paid <span id="save-c"></span> less a litre</label><input id="q-save" type="range" min="1" max="40" step="1" value="' + state.save + '"></div></div>' +
-      '<p class="quiz-save">About <strong id="save-out"></strong> saved a year</p><p class="fine-print">An example based on fuel at $' + LITRE.toFixed(2) + ' a litre. What you save depends on prices near you.</p></div>';
+    if (!ev) h += '<div class="quiz-block"><h3>' + (v.trips ? 'Save at the bowser too' : 'Fillr can still save you money') + '</h3><p>Fillr finds the cheapest fuel on your route using live government prices. See what that could be worth near you.</p>' +
+      '<div class="calc-fields">' + (s ? '' : pick('q-fuel', 'Your weekly fuel spend', opts('fuel'), state.week)) + pick('q-type', 'Your fuel', FUELS, state.type) + '</div>' +
+      '<div id="area" aria-live="polite"></div></div>';
 
     h += '<div class="guide-cta"><p>' + (v.trips ? (ev ? 'Logbook sorted.' : 'Logbook sorted. Bowser sorted.') : 'Bowser sorted.') + '</p><a class="button primary" href="' + STORE + '">Download free on the App Store</a></div>' +
       '<p class="fine-print">On Android? <a href="' + SITE + 'index.html#android">Join the waitlist</a>. This is general information, not tax advice. Check with the ATO or a registered tax agent before you lodge.</p>' +
@@ -204,15 +305,36 @@
     if (!ev) savings();
   }
 
+  function pick(id, label, list, now) {
+    return '<div><label for="' + id + '">' + label + '</label><select id="' + id + '">' + list.map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === now ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('') + '</select></div>';
+  }
+
   function savings() {
-    var litres = R.fuel[$('q-fuel') ? state.week : state.a.fuel][0] * 52 / LITRE;
-    $('save-c').textContent = state.save + 'c';
-    $('save-out').textContent = aud(Math.round(litres * state.save / 1000) * 10);
+    var el = $('area'); if (!el) return;
+    var btn = function (t) { return '<div class="quiz-nav"><button type="button" class="button secondary" data-area' + (area.status === 'busy' ? ' disabled' : '') + '>' + t + '</button></div>'; };
+    if (area.status !== 'ok') {
+      el.innerHTML = btn('Average savings in my area') + (area.msg ? '<p class="quiz-note">' + area.msg + '</p>' : '<p class="fine-print">Uses your location once to find stations within ' + RADIUS_KM + ' km. We don’t save it or send it anywhere.</p>') +
+        (area.pick ? pick('q-place', 'Closest place', [['', 'Choose one']].concat(PLACES.map(function (p, i) { return [String(i), p[0]]; })), '') : '');
+      return;
+    }
+    var f = area.fuels[state.type], name = FUELS.filter(function (x) { return x[0] === state.type; })[0][1];
+    var where = area.place ? 'around ' + area.place : 'in your area';
+    if (!f) { el.innerHTML = '<p class="quiz-note">Not enough stations ' + where + ' have a recent ' + name + ' price. Try another fuel.</p>'; return; }
+    var cents = Math.round((f.avg - f.min) * 1000) / 10;
+    var litres = R.fuel[$('q-fuel') ? state.week : state.a.fuel][0] * 52 / f.avg;
+    var c = function (x) { return (x * 100).toFixed(1) + 'c'; };
+    el.innerHTML = '<p class="quiz-note">Fillr users filling up at the cheapest bowser ' + where + ' are saving</p><strong class="quiz-money">' + cents.toFixed(1) + 'c <small>a litre</small></strong>' +
+      '<p class="quiz-save">That’s up to <strong>' + aud(Math.round(litres * cents / 1000) * 10) + '</strong> a year for you</p>' +
+      '<p class="fine-print">' + (area.demo ? '<strong>Preview only: real Gold Coast prices from 22 December 2026.</strong> The website version looks up live prices. ' : '') +
+      'The difference between the average (' + c(f.avg) + ') and cheapest (' + c(f.min) + ') ' + name + ' price at ' + f.n + ' stations within ' + RADIUS_KM + ' km. What you save depends on where and when you fill up.</p>' + btn('Check again');
   }
 
   body.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.v) { state.a[state.at] = b.dataset.v; go(next(state.at)); }
+    else if ('area' in b.dataset) locate();
     else if ('back' in b.dataset) { state.at = state.trail.pop(); draw(true); }
     else if ('reset' in b.dataset) { state = fresh(); draw(true); }
   });
@@ -220,7 +342,8 @@
     var t = e.target;
     if (t.id === 'q-ev') state.ev = t.checked;
     else if (t.id === 'q-fuel') { state.week = t.value; savings(); }
-    else if (t.id === 'q-save') { state.save = Number(t.value); savings(); }
+    else if (t.id === 'q-type') { state.type = t.value; savings(); }
+    else if (t.id === 'q-place' && t.value) { var p = PLACES[t.value]; findArea(p[1], p[2], p[0] === 'Gold Coast' || p[0] === 'Sunshine Coast' ? 'the ' + p[0] : p[0]); }
   });
   draw(false);
 })();
