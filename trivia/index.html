@@ -98,9 +98,9 @@ const zero=()=>({kings:0,huckfeldts:0,pauls:0});
 const fresh=term=>({term,leader:id,rev:0,gid:Math.random().toString(36).slice(2,8),ph:'lobby',q:0,ans:{},pts:{},score:zero(),right:zero(),ready:{},skip:[],dur:0});
 let S=null,pStart=now(),seen=0,upSince=0,peers={},allSince=0,doneSince=0,done=new Set(),mine=null,mineSent=0;
 const url=k=>`xmasquiz/${ROOM}/${k}`;
-const hosts=local&&P.get('b')?P.get('b').split(','):['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const hosts=local&&P.get('b')?P.get('b').split(','):['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://public.cloud.shiftr.io'];
 const links=hosts.map((h,i)=>{
-  const c=mqtt.connect(h,{clientId:'xq'+id+i,clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:8000,queueQoSZero:false});
+  const c=mqtt.connect(h,{clientId:'xq'+id+i,clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:8000,queueQoSZero:false,...(/shiftr/.test(h)?{username:'public',password:'public'}:{})});
   c.on('connect',()=>{c.subscribe(url('#'));if(!upSince)upSince=now()});
   c.on('message',(t,b,p)=>{try{hear(t.split('/').pop(),JSON.parse(b.toString()),p.retain)}catch(e){}});
   c.on('error',()=>{});return c;
