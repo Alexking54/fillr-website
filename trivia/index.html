@@ -19,6 +19,7 @@ p{margin:0}
 #app{min-height:100%;min-height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));gap:16px}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.bar>span:first-child{margin-right:auto}
 .bar{display:flex;justify-content:space-between;gap:12px;font-weight:800;align-items:center}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
 .mid h1{font-size:clamp(34px,10vw,56px)}
@@ -67,6 +68,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 @media(max-height:680px){.opt{min-height:54px;padding-block:7px}#app{gap:11px}.q{font-size:clamp(22px,5.8vw,34px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .answer .kid{margin-bottom:12px}
+.pause{display:flex;align-items:center;gap:8px;background:var(--deep);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
+.pause svg{flex:none}
 .kid{display:inline-block;justify-self:center;align-self:center;background:#8fdcf5;color:var(--ink);font:400 21px/1.1 "Lilita One",sans-serif;padding:9px 18px;border-radius:24px;transform:rotate(-2deg)}
 </style>
 </head>
@@ -109,6 +112,7 @@ const up=()=>links.some(c=>c.connected);
 const say=(k,m,retain=false)=>{const s=JSON.stringify(m);links.forEach(c=>c.connected&&c.publish(url(k),s,{retain}))};
 const online=t=>t===me||Object.values(peers).some(p=>p.t===t&&now()-p.at<ALIVE);
 const leading=()=>S&&S.leader===id;
+const age=()=>S.paused?S.pAt:now()-pStart;let rAt=0;
 
 function hear(k,m,old){
   if(!m||typeof m!=='object')return;
@@ -118,13 +122,14 @@ function hear(k,m,old){
   if(old&&now()-m.ts>2*3600e3)return;
   const newer=!S||m.term>S.term||(m.term===S.term&&(m.leader===S.leader?m.rev>S.rev:m.leader<S.leader));
   if(!newer)return;
-  const same=S&&S.gid===m.gid&&S.ph===m.ph&&S.q===m.q;
+  const same=S&&S.gid===m.gid&&S.ph===m.ph&&S.q===m.q&&(S.paused||0)===(m.paused||0);
+  if((!S||S.paused!==2)&&m.paused===2)rAt=now();
   if(!same||S.leader!==m.leader)pStart=now()-(m.el||0);
   if(!S||S.gid!==m.gid||S.q!==m.q)mine=null;
   S=m;if(!old)seen=now();draw();
 }
 let lastPub=0;
-function pub(){S.rev++;S.el=now()-pStart;S.ts=now();lastPub=now();seen=now();say('state',S,true);draw()}
+function pub(){S.rev++;S.el=age();S.ts=now();lastPub=now();seen=now();say('state',S,true);draw()}
 function go(ph,dur,more){pStart=now();allSince=doneSince=0;Object.assign(S,{ph,dur},more);if(ph==='countdown')mine=null;pub()}
 function cmd(m){m.id=id+Math.random().toString(36).slice(2,8);m.gid=S.gid;m.t=me;obey(m);for(const d of[0,400,1200])setTimeout(()=>say('cmd',m),d)}
 
@@ -133,6 +138,9 @@ function obey(m){
   done.add(m.id);
   if(m.k==='ans'&&S.ph==='question'&&m.q===S.q&&!S.ans[m.t]&&[0,1,2,3].includes(m.c)){S.ans[m.t]={c:m.c,ms:Math.max(0,Math.min(LIMIT,Math.round(+m.ms)||0))};pub()}
   if(m.k==='ready'&&S.ph==='roundend'&&!S.ready[m.t]){S.ready[m.t]=1;pub()}
+  // King's only: 1 = paused, 2 = three-second countdown back in
+  if(m.t==='kings'&&m.k==='pause'&&!S.paused&&/countdown|question|reveal|board/.test(S.ph)){S.pAt=now()-pStart;S.paused=1;pub()}
+  if(m.t==='kings'&&m.k==='resume'&&S.paused===1){S.paused=2;rAt=now();pub()}
   if(m.k==='skip'){S.skip=IDS.filter(t=>!online(t));pub()}
   if(m.k==='reset'){const t=S.term+1;S=fresh(t);mine=null;go('lobby',0)}
 }
@@ -142,6 +150,11 @@ function score(){
   go('reveal',7000/speed,{pts,score:sc,right:ok});
 }
 function lead(){
+  if(S.paused){
+    if(S.paused===2&&now()-rAt>=3000){pStart=now()-S.pAt;S.paused=0;pub()}
+    if(now()-lastPub>1500)pub();
+    return;
+  }
   const el=now()-pStart,on=IDS.filter(online),need=IDS.filter(t=>!S.skip.includes(t)),gone=need.filter(t=>!on.includes(t));
   if(S.skip.some(t=>on.includes(t))){S.skip=S.skip.filter(t=>!on.includes(t));pub()}
   if(S.ph==='lobby'){
@@ -171,7 +184,7 @@ setInterval(()=>{
   else if(up()&&n-upSince>3500&&n-seen>LEAD&&!document.hidden){
     const live=Object.entries(peers).filter(([,p])=>n-p.at<4000&&p.vis).map(([k])=>k);
     if(live.every(k=>k>id)){
-      if(S){const el=Math.min(n-pStart,S.el!=null?S.el+LEAD:0);S={...S,term:S.term+1,leader:id,rev:0};pStart=n-el}else{S=fresh(1);pStart=n}
+      if(S){const el=S.paused?S.pAt:Math.min(n-pStart,S.el!=null?S.el+LEAD:0);if(S.paused===2)rAt=n;S={...S,term:S.term+1,leader:id,rev:0};pStart=n-el}else{S=fresh(1);pStart=n}
       pub();
     }
   }
@@ -209,14 +222,15 @@ function standings(){
 const restart='<button class="plain" data-do="menu">Restart game</button>';
 let sig='',phase='';
 function draw(){
-  const on=IDS.filter(online),gone=IDS.filter(t=>!on.includes(t)&&!S.skip.includes(t)),late=S.ph==='board'&&now()-pStart>S.dur+500;
-  const next=[S.gid,S.ph,S.q,Object.keys(S.ans)+'',S.ready&&Object.keys(S.ready)+'',mine&&mine.q+'-'+mine.c,/lobby|board|roundend/.test(S.ph)?on+'':'',late,S.skip+''].join('|');
+  const on=IDS.filter(online),gone=IDS.filter(t=>!on.includes(t)&&!S.skip.includes(t)),late=S.ph==='board'&&age()>S.dur+500;
+  const next=[S.gid,S.ph,S.q,Object.keys(S.ans)+'',S.ready&&Object.keys(S.ready)+'',mine&&mine.q+'-'+mine.c,/lobby|board|roundend/.test(S.ph)?on+'':'',late,S.skip+'',S.paused||0].join('|');
   if(next===sig)return;sig=next;
-  const q=ALL[S.q],R=Q[q.r],key=S.gid+S.ph+S.q,isNew=key!==phase;phase=key;
-  const head=`<div class="bar"><span>Round ${q.r+1}, question ${q.i+1} of ${R.qs.length}</span><span style="color:${T[me].c}">${T[me].n}</span></div>`;
+  const q=ALL[S.q],R=Q[q.r],key=S.gid+S.ph+S.q+(S.paused||0),isNew=key!==phase;phase=key;
+  const head=`<div class="bar"><span>Round ${q.r+1}, question ${q.i+1} of ${R.qs.length}</span>${me==='kings'&&!S.paused?'<button class="pause" data-do="pause"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0h5v16H0zM9 0h5v16H9z" fill="currentColor"/></svg>Pause</button>':`<span style="color:${T[me].c}">${T[me].n}</span>`}</div>`;
   const hold=gone.length?`<p role="status">Waiting for ${names(gone)} to reconnect.</p><button class="cta" data-do="skip">Carry on without them</button>`:'';
   const kid=q.k?'<div class="kid">Kids question</div>':'';let h='';
-  if(S.ph==='lobby')h=`<div class="mid"><h1>Christmas trivia</h1>${tree(on)}<p role="status">${on.length===3?'Everyone’s here. Starting now.':`You’re in, ${T[me].n}. Waiting for ${names(IDS.filter(t=>!on.includes(t)))}.`}</p></div>${status(t=>on.includes(t)?'In the lobby':'Not here yet')}`;
+  if(S.paused)h=`${head}<div class="mid">${S.paused===2?'<h2>Starting again in</h2><div class="big count" id="rs"></div>':`<h1>Game paused</h1><p role="status">${me==='kings'?'The timer is stopped for everyone.':'King’s will start it again soon.'}</p>${me==='kings'?'<button class="cta" data-do="resume">Resume game</button>':''}`}</div>`;
+  else if(S.ph==='lobby')h=`<div class="mid"><h1>Christmas trivia</h1>${tree(on)}<p role="status">${on.length===3?'Everyone’s here. Starting now.':`You’re in, ${T[me].n}. Waiting for ${names(IDS.filter(t=>!on.includes(t)))}.`}</p></div>${status(t=>on.includes(t)?'In the lobby':'Not here yet')}`;
   else if(S.ph==='countdown')h=`${head}<div class="mid">${q.i===0?`<h2>Round ${q.r+1}: ${esc(R.name)}</h2>`:q.k?'':'<h2>Next question</h2>'}${kid}${q.k?'<p>Kids, this one’s for you. Grown-ups, no helping!</p>':''}<div class="big count" id="cd"></div>${q.i===0?'<p>30 seconds each. Correct answers score 500 to 1,000 points, and faster is better.</p>':''}</div>`;
   else if(S.ph==='question'){
     const a=S.ans[me],c=a?a.c:mine&&mine.q===S.q?mine.c:null;
@@ -230,7 +244,7 @@ function draw(){
   app.className=isNew?'enter':'';app.innerHTML=h;if(isNew)scrollTo(0,0);tickUI();
 }
 function tickUI(){
-  if(!S)return;const el=now()-pStart,cd=$('#cd'),tr=$('#tr');
+  if(!S)return;const rs=$('#rs');if(rs)rs.textContent=Math.max(1,Math.ceil((3000-now()+rAt)/1000));const el=age(),cd=$('#cd'),tr=$('#tr');
   if(cd){const v=String(Math.max(1,Math.ceil((S.dur-el)/1000)));if(cd.textContent!==v)cd.textContent=v}
   if(tr){const left=Math.max(0,LIMIT-el);tr.firstElementChild.style.transform=`scaleX(${left/LIMIT})`;tr.classList.toggle('low',left<8000);$('#sec').textContent=Math.ceil(left/1000);
     if(!left)document.querySelectorAll('.opt').forEach(b=>b.disabled=true)}
@@ -239,6 +253,7 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S)return;
   if(b.dataset.c!=null&&S.ph==='question'&&!S.ans[me]&&!(mine&&mine.q===S.q)){mine={q:S.q,c:+b.dataset.c,ms:now()-pStart};sendMine();draw()}
   if(b.dataset.do==='ready'){cmd({k:'ready'});b.disabled=true;b.textContent='Waiting for the others'}
+  if(b.dataset.do==='pause'||b.dataset.do==='resume')cmd({k:b.dataset.do});
   if(b.dataset.do==='skip')cmd({k:'skip'});
   if(b.dataset.do==='menu'){$('#menu').hidden=false;$('#no').focus()}
 });
